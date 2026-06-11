@@ -15,12 +15,23 @@ module OmniAuth
         authorize_url: 'https://wallet.esw.esante.gouv.fr/auth',
       }
 
+      uid { (identity['user']['id'] + '-' + identity['team']['id']) if identity['user'] && identity['team'] }
+
       info do
-        access_token.get('/auth/realms/esante-wallet/protocol/openid-connect/userinfo').parsed
+        {
+          name: identity['user'] ? identity['user']['preferred_username'] : nil,
+          email: identity['user'] ? identity['user']['email'] : nil,
+          image: identity['user'] ? identity['user']['picture'] : nil,
+          team_name: identity['team'] ? identity['team']['name'] : nil,
+        }
+      end
+
+      def identity
+        @identity ||= access_token.get('/auth/realms/esante-wallet/protocol/openid-connect/userinfo').parsed
       end
 
       def authorize_params
-        super.merge(required_options)
+        super.merge(required_options).merge(options_for('authorize'))
       end
 
       def callback_url
