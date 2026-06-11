@@ -1,6 +1,6 @@
 require "bundler/setup"
 require "minitest/autorun"
-require "mocha/setup"
+require "mocha/minitest"
 require "omniauth/strategies/pro_sante_connect"
 
 OmniAuth.config.test_mode = true
